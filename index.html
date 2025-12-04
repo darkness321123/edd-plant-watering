@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Engineering Design & Development - Sahas Thotapalli</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-alt: #111627;
+      --accent: #5eead4;
+      --accent-soft: rgba(94, 234, 212, 0.08);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --link: #7dd3fc;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+      --radius-xl: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827, #020617 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 3rem;
+    }
+
+    /* Top bar / nav */
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(94, 234, 212, 0.8);
+    }
+
+    .brand-path {
+      opacity: 0.8;
+    }
+
+    .brand-prompt {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .pill-link {
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.3));
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--muted);
+    }
+
+    .pill-link span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    .pill-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Card layout */
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.18), #020617 60%);
+      border-radius: 26px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-soft);
+      padding: 1.8rem 1.5rem 1.6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 55%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.15rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 234, 212, 0.6);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(8, 47, 73, 0.9));
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(94, 234, 212, 0.7);
+      box-shadow: 0 0 10px rgba(94, 234, 212, 0.9);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3vw, 2.3rem);
+      margin: 0.2rem 0 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      color: var(--muted);
+      max-width: 40rem;
+      margin-bottom: 1.1rem;
+      line-height: 1.5;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .meta-pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 1.7rem 0 0.4rem;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e5e7eb;
+      margin-top: 0.15rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .problem-box {
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.85));
+      padding: 1.1rem 1rem;
+      margin-top: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .problem-box::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: radial-gradient(circle at top right, rgba(94, 234, 212, 0.12), transparent 60%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .problem-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .problem-text {
+      position: relative;
+      z-index: 1;
+      color: #e5e7eb;
+      font-size: 0.95rem;
+    }
+
+    /* Document links */
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(0, 1.6fr);
+      gap: 1.1rem;
+      margin-top: 0.7rem;
+    }
+
+    .docs-column h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 0 0 0.4rem;
+    }
+
+    .docs-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .docs-list li a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.45), rgba(15, 23, 42, 0.96));
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.95);
+      font-size: 0.9rem;
+      color: #e5e7eb;
+    }
+
+    .docs-list li a:hover {
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 1);
+      text-decoration: none;
+      transform: translateY(-1px);
+      transition: all 0.12s ease-out;
+    }
+
+    .doc-code {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      opacity: 0.95;
+    }
+
+    .doc-label {
+      flex: 1;
+    }
+
+    .doc-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Footer */
+
+    footer {
+      margin-top: 1.8rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      padding-top: 0.8rem;
+    }
+
+    footer span {
+      opacity: 0.8;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .footer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.9);
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        padding-inline: 1.1rem;
+      }
+
+      .card {
+        padding-inline: 1.1rem;
+      }
+
+      .docs-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-path">~/neuqua/edd</span>
+        <span class="brand-prompt">$</span>
+        <span>cat project.md</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#problem" class="pill-link">
+          <span class="dot"></span>
+          <span>Problem</span>
+        </a>
+        <a href="#docs" class="pill-link">
+          <span class="dot"></span>
+          <span>PLTW Docs</span>
+        </a>
+        <a href="#about" class="pill-link">
+          <span class="dot"></span>
+          <span>About</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="card">
+      <div class="card-inner">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Engineering Design &amp; Development · PLTW Capstone
+        </div>
+
+        <h1>Indoor Plant Watering Automation</h1>
+        <p class="subtitle">
+          A year-long Engineering Design &amp; Development project focused on solving inconsistent
+          indoor plant care through data-driven, automated watering.
+        </p>
+
+        <div class="meta">
+          <div class="meta-item">
+            <span class="meta-pill-dot"></span>
+            <span>Sahas Thotapalli · Neuqua Valley High School</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-pill-dot"></span>
+            <span>Instructor: Mr. Tegtmeyer</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-pill-dot"></span>
+            <span>Course: EDD · 2025–2026</span>
+          </div>
+        </div>
+
+        <section id="problem">
+          <div class="section-label">Element A</div>
+          <h2>Problem Identification &amp; Justification</h2>
+
+          <p>
+            Many people enjoy keeping indoor plants, but have inconsistent watering habits because of
+            busy schedules, travel, lack of knowledge, or simply forgetting. Over-watering and
+            under-watering are two of the most common reasons that houseplants die, even for people
+            who genuinely want to keep them healthy.
+          </p>
+
+          <div class="problem-box">
+            <div class="problem-title">Problem Statement</div>
+            <p class="problem-text">
+              We are working with our team to solve the problem of inconsistent indoor plant
+              watering through a device that waters the user's plant the perfect amount automatically.
+            </p>
+          </div>
+
+          <p>
+            This project aims to design, prototype, and test a sensor-based watering system that
+            monitors soil conditions and delivers only the amount of water the plant needs, reducing
+            waste and improving plant health while requiring minimal effort from the user.
+          </p>
+        </section>
+
+        <section id="docs">
+          <div class="section-label">PLTW Documentation</div>
+          <h2>Project Portfolio (Elements A–I)</h2>
+
+          <p>
+            The official PLTW documentation for this project is organized into Elements A through I.
+            Each element builds toward a complete engineering portfolio including research, design,
+            prototyping, and testing. Use the links below to open the corresponding Google Docs.
+          </p>
+
+          <div class="docs-grid">
+            <div class="docs-column">
+              <h3>Front-End Research &amp; Design</h3>
+              <ul class="docs-list">
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_A_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element A</div>
+                      <div>Problem Identification &amp; Justification</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_B_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element B</div>
+                      <div>Identification &amp; Analysis of Prior Solutions</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_C_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element C</div>
+                      <div>Justification of Design Specifications</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_D_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element D</div>
+                      <div>Design Concepts: Generation, Analysis, &amp; Selection</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="docs-column">
+              <h3>Prototype &amp; Testing</h3>
+              <ul class="docs-list">
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_EF_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element E/F</div>
+                      <div>STEM Principles &amp; Design Viability</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_G_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element G</div>
+                      <div>Prototype Build Plan</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_H_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element H</div>
+                      <div>Prototype Testing &amp; Data Collection Plan</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+                <li>
+                  <a href="REPLACE_WITH_ELEMENT_I_LINK" target="_blank" rel="noopener">
+                    <div class="doc-label">
+                      <div class="doc-code">Element I</div>
+                      <div>Test &amp; Evaluate the Prototype</div>
+                    </div>
+                    <div class="doc-meta">Google Doc</div>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="about">
+          <div class="section-label">About</div>
+          <h2>About the Designer</h2>
+          <p>
+            My name is Sahas Thotapalli, and I am an engineering student at Neuqua Valley High
+            School. Outside of EDD, I work with computers, coding, and rocketry, and I enjoy
+            combining hardware and software to solve real-world problems. This project lets me bring
+            together electronics, programming, and design to build something that can actually help
+            people take better care of their plants.
+          </p>
+        </section>
+
+        <footer>
+          <span>© 2025 Sahas Thotapalli · Engineering Design &amp; Development</span>
+          <div class="footer-right">
+            <span class="footer-dot"></span>
+            <span>~/neuqua/edd/plant-watering</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
